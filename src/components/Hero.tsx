@@ -1,5 +1,5 @@
-import React from 'react';
-import { ArrowDown, Github, Linkedin, Send, Mail, MapPin, GraduationCap, CheckCircle2, FileText, Home as HomeIcon } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowDown, Github, Linkedin, Send, Mail, MapPin, GraduationCap, CheckCircle2, FileText, Home as HomeIcon, RotateCw } from 'lucide-react';
 import { ProfileData } from '../types/portfolio';
 
 interface HeroProps {
@@ -17,6 +17,22 @@ export const Hero: React.FC<HeroProps> = ({
   onExploreProjects,
   onOpenContact,
 }) => {
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
+
+  useEffect(() => {
+    setPhotoError(false);
+  }, [profile.avatarUrl]);
+
+  const handleToggleFlip = () => setIsFlipped((prev) => !prev);
+
+  const handleCardKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleToggleFlip();
+    }
+  };
+
   return (
     <section id="home" className="relative overflow-hidden pt-12 pb-20 md:pt-20 md:pb-28 border-b border-zinc-900 bg-black">
       {/* Background ambient lighting subtle pink glow */}
@@ -145,64 +161,127 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
           </div>
 
-          {/* Profile Card / Highlights Panel */}
+          {/* Flippable Profile Card / Highlights Panel */}
           <div className="lg:col-span-4">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-6 space-y-5 shadow-xl shadow-pink-950/20 backdrop-blur-sm">
-              <div className="flex items-center gap-4">
-                <div className="h-16 w-16 rounded-xl bg-zinc-900 overflow-hidden border border-pink-500/30 shrink-0">
-                  <img
-                    src={profile.avatarUrl}
-                    alt={profile.name}
-                    className="h-full w-full object-cover"
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-white">{profile.name}</h3>
-                  <p className="text-xs text-pink-400 font-semibold">{profile.title}</p>
-                  <p className="text-xs text-zinc-400 mt-0.5">{profile.department}</p>
-                </div>
-              </div>
+            <div className="[perspective:1200px]">
+              <div
+                role="button"
+                tabIndex={0}
+                aria-pressed={isFlipped}
+                aria-label={isFlipped ? `Show ${profile.name} profile summary` : `Flip card to view full photo of ${profile.name}`}
+                onClick={handleToggleFlip}
+                onKeyDown={handleCardKeyDown}
+                className={`relative grid w-full cursor-pointer select-none rounded-xl transition-transform duration-700 ease-in-out [transform-style:preserve-3d] focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 ${
+                  isFlipped ? '[transform:rotateY(180deg)]' : ''
+                }`}
+              >
+                {/* FRONT FACE: Profile Summary */}
+                <div className="col-start-1 row-start-1 rounded-xl border border-zinc-800 hover:border-pink-500/40 transition-colors bg-zinc-950 p-6 space-y-5 shadow-xl shadow-pink-950/20 backdrop-blur-sm [backface-visibility:hidden]">
+                  <div className="flex items-start gap-4">
+                    <div className="h-16 w-16 rounded-xl bg-zinc-900 overflow-hidden border border-pink-500/30 shrink-0">
+                      {!photoError && profile.avatarUrl && (
+                        <img
+                          src={profile.avatarUrl}
+                          alt={profile.name}
+                          className="h-full w-full object-cover"
+                          onError={() => setPhotoError(true)}
+                        />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="text-base font-bold text-white truncate">{profile.name}</h3>
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-800 text-[10px] font-medium text-pink-300 shrink-0"
+                          title="Click card to flip"
+                        >
+                          <RotateCw className="w-3 h-3" />
+                          <span>Flip</span>
+                        </span>
+                      </div>
+                      <p className="text-xs text-pink-400 font-semibold">{profile.title}</p>
+                      <p className="text-xs text-zinc-400 mt-0.5">{profile.department}</p>
+                    </div>
+                  </div>
 
-              {/* Academic Highlights (aligned with GitHub README) */}
-              <div className="space-y-3 pt-3 border-t border-zinc-850 text-xs text-zinc-300">
-                <div className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="text-white">Information Systems:</strong> Modeling and designing structured systems for real-world needs.
-                  </span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="text-white">Data &amp; Databases:</strong> Working with MySQL, PostgreSQL, MongoDB, SQL, and Python.
-                  </span>
-                </div>
-                <div className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
-                  <span>
-                    <strong className="text-white">Full-Stack Web Dev:</strong> React, Tailwind CSS, Node.js, Express.js, and REST APIs.
-                  </span>
-                </div>
-              </div>
+                  {/* Academic Highlights (aligned with GitHub README) */}
+                  <div className="space-y-3 pt-3 border-t border-zinc-850 text-xs text-zinc-300">
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
+                      <span>
+                        <strong className="text-white">Information Systems:</strong> Modeling and designing structured systems for real-world needs.
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
+                      <span>
+                        <strong className="text-white">Data &amp; Databases:</strong> Working with MySQL, PostgreSQL, MongoDB, SQL, and Python.
+                      </span>
+                    </div>
+                    <div className="flex items-start gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
+                      <span>
+                        <strong className="text-white">Full-Stack Web Dev:</strong> React, Tailwind CSS, Node.js, Express.js, and REST APIs.
+                      </span>
+                    </div>
+                  </div>
 
-              {/* Quick Metrics */}
-              <div className="grid grid-cols-3 gap-2 pt-3 border-t border-zinc-850 text-center">
-                <div className="p-2 rounded-lg bg-black border border-zinc-850">
-                  <span className="block text-base font-bold text-white tracking-tight">Year 3</span>
-                  <span className="text-[10px] text-zinc-400 font-mono tabular-nums">B.Sc. Student</span>
+                  {/* Quick Metrics */}
+                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-zinc-850 text-center">
+                    <div className="p-2 rounded-lg bg-black border border-zinc-850 flex flex-col justify-center">
+                      <span className="block text-base font-bold text-white tracking-tight">Year 3</span>
+                      <span className="text-[10px] text-zinc-400 whitespace-nowrap">B.Sc. Student</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-black border border-pink-500/30 flex flex-col justify-center">
+                      <span className="block text-base font-bold text-pink-400 font-mono tabular-nums">
+                        {repoCount ?? 0}
+                      </span>
+                      <span className="text-[10px] text-zinc-400 whitespace-nowrap">GitHub Repos</span>
+                    </div>
+                    <div className="p-2 rounded-lg bg-black border border-zinc-850 flex flex-col justify-center">
+                      <span className="block text-base font-bold text-white tracking-tight">HU</span>
+                      <span className="text-[10px] text-zinc-400 whitespace-nowrap">Info Science</span>
+                    </div>
+                  </div>
+
+                  <p className="text-center text-[10px] text-zinc-500 flex items-center justify-center gap-1 pt-1">
+                    <RotateCw className="w-3 h-3 text-pink-400/80" />
+                    <span>Click card to view full photo</span>
+                  </p>
                 </div>
-                <div className="p-2 rounded-lg bg-black border border-pink-500/30">
-                  <span className="block text-base font-bold text-pink-400 font-mono tabular-nums">
-                    {repoCount ?? 0}
-                  </span>
-                  <span className="text-[10px] text-zinc-400">GitHub Repos</span>
-                </div>
-                <div className="p-2 rounded-lg bg-black border border-zinc-850">
-                  <span className="block text-base font-bold text-white tracking-tight">HU</span>
-                  <span className="text-[10px] text-zinc-400">Info Science</span>
+
+                {/* BACK FACE: Full Photo */}
+                <div className="col-start-1 row-start-1 relative rounded-xl border border-pink-500/40 bg-zinc-950 overflow-hidden shadow-xl shadow-pink-950/30 [backface-visibility:hidden] [transform:rotateY(180deg)] min-h-[340px]">
+                  {!photoError && profile.avatarUrl ? (
+                    <img
+                      src={profile.avatarUrl}
+                      alt={`${profile.name} full portrait`}
+                      className="absolute inset-0 h-full w-full object-cover object-center"
+                      onError={() => setPhotoError(true)}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950 text-zinc-400 p-6 text-center gap-2">
+                      <div className="h-16 w-16 rounded-full bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400 font-bold text-xl">
+                        {profile.name.slice(0, 2).toUpperCase()}
+                      </div>
+                      <p className="text-xs font-medium text-zinc-300">No photo available</p>
+                    </div>
+                  )}
+
+                  {/* Top-right flip-back pill */}
+                  <div className="absolute top-3 right-3">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-pink-500/40 text-[10px] font-medium text-pink-200">
+                      <RotateCw className="w-3 h-3" />
+                      <span>Flip back</span>
+                    </span>
+                  </div>
+
+                  {/* Subtle bottom scrim caption */}
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-5 pt-14">
+                    <h3 className="text-base font-bold text-white leading-tight">{profile.name}</h3>
+                    <p className="text-xs text-pink-300 font-medium">{profile.title}</p>
+                    <p className="text-[11px] text-zinc-300 mt-0.5">{profile.university}</p>
+                  </div>
                 </div>
               </div>
             </div>
