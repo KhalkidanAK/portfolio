@@ -5,9 +5,10 @@ import { ProjectDetailModal } from './ProjectDetailModal';
 
 interface ProjectsProps {
   projects: Project[];
+  isLoading?: boolean;
 }
 
-export const Projects: React.FC<ProjectsProps> = ({ projects }) => {
+export const Projects: React.FC<ProjectsProps> = ({ projects, isLoading = false }) => {
   const [selectedTag, setSelectedTag] = useState<string>('All');
   const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -233,15 +234,23 @@ export const Projects: React.FC<ProjectsProps> = ({ projects }) => {
         {/* Projects Grid */}
         {filteredProjects.length === 0 ? (
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-12 text-center space-y-3">
-            <p className="text-xs text-zinc-400">
-              No projects matched your active tag filter ({selectedTag}) and search criteria.
-            </p>
-            <button
-              onClick={handleResetFilters}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800 hover:text-pink-400 transition-colors cursor-pointer"
-            >
-              Reset Filters
-            </button>
+            {isLoading ? (
+              <p className="text-xs text-zinc-400">Loading live projects from GitHub...</p>
+            ) : projects.length === 0 ? (
+              <p className="text-xs text-zinc-400">No public GitHub repositories found yet.</p>
+            ) : (
+              <>
+                <p className="text-xs text-zinc-400">
+                  No projects matched your active tag filter ({selectedTag}) and search criteria.
+                </p>
+                <button
+                  onClick={handleResetFilters}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-200 hover:bg-zinc-800 hover:text-pink-400 transition-colors cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+              </>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

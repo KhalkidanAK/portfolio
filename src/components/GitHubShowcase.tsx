@@ -40,14 +40,13 @@ export const GitHubShowcase: React.FC<GitHubShowcaseProps> = ({
 
   const filteredRepos = filterAndRankRepos(stats.repos, searchQuery, selectedLanguage);
 
-  // Derived metrics for detailed summary cards
+  // Derived metrics for detailed summary cards (strictly from live GitHub data)
   const totalReposCount = stats.user ? stats.user.public_repos : stats.repos.length;
-  const followersCount = stats.user ? stats.user.followers : 34;
-  const followingCount = stats.user ? stats.user.following : 28;
-  const topStarred = stats.mostStarredRepo || {
-    name: stats.repos[0]?.name || 'ethio-agri-portal',
-    stars: stats.repos[0]?.stargazers_count || 24,
-  };
+  const followersCount = stats.user ? stats.user.followers : 0;
+  const followingCount = stats.user ? stats.user.following : 0;
+  const topStarred = stats.mostStarredRepo || (stats.repos[0]
+    ? { name: stats.repos[0].name, stars: stats.repos[0].stargazers_count }
+    : { name: '—', stars: 0 });
   const avgStarsPerRepo = (stats.totalStars / Math.max(stats.repos.length, 1)).toFixed(1);
 
   return (
@@ -99,7 +98,7 @@ export const GitHubShowcase: React.FC<GitHubShowcaseProps> = ({
             <div>
               <p className="font-semibold text-pink-300">Notice: {stats.error}</p>
               <p className="mt-0.5 text-pink-200/80">
-                Data is actively cached. You can configure or change your GitHub username anytime in the Admin CMS.
+                No fake or sample repositories are displayed. Try clicking Sync GitHub again, or update your username in the Admin CMS.
               </p>
             </div>
           </div>
@@ -259,7 +258,11 @@ export const GitHubShowcase: React.FC<GitHubShowcaseProps> = ({
         {/* Repositories Grid */}
         {filteredRepos.length === 0 ? (
           <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-8 text-center text-xs text-zinc-400">
-            No repositories found matching your filter criteria.
+            {isSyncing
+              ? 'Loading live repositories from GitHub...'
+              : stats.repos.length === 0
+              ? `No public repositories loaded for @${githubUsername}.`
+              : 'No repositories found matching your filter criteria.'}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

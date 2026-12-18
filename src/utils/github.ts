@@ -5,6 +5,7 @@ import {
   GitHubRepo,
   GitHubStats,
   GitHubUser,
+  Project,
 } from '../types/portfolio';
 
 export interface LanguageStat {
@@ -38,7 +39,6 @@ export function calculateLanguageBreakdown(repos: GitHubRepo[]): LanguageStat[] 
     percentage: Math.round((count / totalWithLanguage) * 100),
   }));
 
-  // Sort descending by count
   result.sort((a, b) => b.count - a.count);
   return result;
 }
@@ -114,58 +114,42 @@ export function countToLevel(count: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 /**
- * Generates a realistic and deterministic 52-week contribution heatmap
- * incorporating live event commit counts or realistic developer patterns.
+ * Formats a Date object as YYYY-MM-DD in local time.
+ */
+function formatLocalDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Pure function: builds a 52-week contribution heatmap strictly from real event counts.
+ * Days without recorded activity stay at 0 (no synthetic/fake data).
  */
 export function generateContributionHeatmap(
-  rawEventCounts: Record<string, number> = {},
-  seedModifier = 1
+  rawEventCounts: Record<string, number> = {}
 ): GitHubHeatmapData {
   const weeks: ContributionWeek[] = [];
-  const totalDays = 52 * 7; // 364 days
+  const totalDays = 52 * 7;
 
   const endDate = new Date();
   endDate.setHours(0, 0, 0, 0);
   const startDate = new Date(endDate);
   startDate.setDate(endDate.getDate() - totalDays + 1);
 
-  let currentStreak = 0;
   let longestStreak = 0;
   let tempStreak = 0;
   let totalContributions = 0;
-  const dayOfWeekTotals = [0, 0, 0, 0, 0, 0, 0]; // Sun..Sat
+  const dayOfWeekTotals = [0, 0, 0, 0, 0, 0, 0];
 
-  let currentDay = new Date(startDate);
+  const currentDay = new Date(startDate);
   let currentWeek: ContributionDay[] = [];
 
   for (let i = 0; i < totalDays; i++) {
-    const dateStr = currentDay.toISOString().split('T')[0];
+    const dateStr = formatLocalDate(currentDay);
     const dayOfWeek = currentDay.getDay();
-
-    // Check if live events have data for this date
-    let count = rawEventCounts[dateStr] || 0;
-
-    // If no live events for this day, synthesize realistic activity pattern
-    if (count === 0) {
-      // Deterministic pseudorandom based on date string and seed
-      const hash = Math.abs(
-        dateStr.split('').reduce((acc, char) => (acc << 5) - acc + char.charCodeAt(0), 0) +
-          seedModifier
-      );
-
-      const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
-      const baseProbability = isWeekday ? 0.65 : 0.4;
-      const roll = (hash % 100) / 100;
-
-      if (roll < baseProbability) {
-        // Active day
-        const intensityRoll = hash % 10;
-        if (intensityRoll < 4) count = 1 + (hash % 2);
-        else if (intensityRoll < 7) count = 3 + (hash % 3);
-        else if (intensityRoll < 9) count = 6 + (hash % 3);
-        else count = 9 + (hash % 4);
-      }
-    }
+    const count = Math.max(0, rawEventCounts[dateStr] || 0);
 
     totalContributions += count;
     dayOfWeekTotals[dayOfWeek] += count;
@@ -177,15 +161,12 @@ export function generateContributionHeatmap(
       tempStreak = 0;
     }
 
-    const dayObj: ContributionDay = {
+    currentWeek.push({
       date: dateStr,
       count,
       level: countToLevel(count),
-    };
+    });
 
-    currentWeek.push(dayObj);
-
-    // End of a week (Saturday) or last day
     if (currentWeek.length === 7) {
       weeks.push({ days: [...currentWeek] });
       currentWeek = [];
@@ -194,7 +175,7 @@ export function generateContributionHeatmap(
     currentDay.setDate(currentDay.getDate() + 1);
   }
 
-  // Calculate current streak from the end backwards
+  let currentStreak = 0;
   for (let w = weeks.length - 1; w >= 0; w--) {
     const days = weeks[w].days;
     let broke = false;
@@ -210,12 +191,12 @@ export function generateContributionHeatmap(
   }
 
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  let maxDayIdx = 2; // Default Tuesday/Wednesday
-  let maxDaySum = -1;
+  let mostActiveDay = '—';
+  let maxDaySum = 0;
   dayOfWeekTotals.forEach((val, idx) => {
     if (val > maxDaySum) {
       maxDaySum = val;
-      maxDayIdx = idx;
+      mostActiveDay = dayNames[idx];
     }
   });
 
@@ -224,128 +205,120 @@ export function generateContributionHeatmap(
     totalContributions,
     currentStreak,
     longestStreak,
-    mostActiveDay: dayNames[maxDayIdx],
+    mostActiveDay,
   };
 }
 
 /**
- * Default fallback GitHub stats in case of offline, unauthenticated rate-limit, or empty account.
+ * Infers a portfolio project category strictly from a GitHub repo's metadata.
  */
-export function getFallbackGitHubStats(username: string): GitHubStats {
-  const sampleRepos: GitHubRepo[] = [
-    {
-      id: 101,
-      name: 'ethio-agri-portal',
-      description: 'Localized crop advisory and commodity market price bulletin for Eastern Ethiopia.',
-      html_url: `https://github.com/${username}/ethio-agri-portal`,
-      homepage: 'https://ethio-agri-demo.vercel.app',
-      stargazers_count: 24,
-      forks_count: 9,
-      language: 'Python',
-      topics: ['fastapi', 'data-analytics', 'agriculture', 'amharic-nlp'],
-      updated_at: '2026-10-18T14:22:00Z',
-      created_at: '2025-01-15T09:00:00Z',
-    },
-    {
-      id: 102,
-      name: 'haramaya-scholar-hub',
-      description: 'Institutional repository and indexed thesis search portal for Haramaya University.',
-      html_url: `https://github.com/${username}/haramaya-scholar-hub`,
-      homepage: 'https://scholar-hub-demo.vercel.app',
-      stargazers_count: 18,
-      forks_count: 6,
-      language: 'TypeScript',
-      topics: ['react', 'postgresql', 'information-retrieval', 'digital-library'],
-      updated_at: '2026-10-14T11:45:00Z',
-      created_at: '2025-02-10T08:30:00Z',
-    },
-    {
-      id: 103,
-      name: 'amharic-sentiment-nlp',
-      description: 'TF-IDF and naive Bayes pipeline for Ethiopian social media sentiment analysis.',
-      html_url: `https://github.com/${username}/amharic-sentiment-nlp`,
-      homepage: null,
-      stargazers_count: 15,
-      forks_count: 5,
-      language: 'Python',
-      topics: ['nlp', 'amharic', 'machine-learning', 'scikit-learn'],
-      updated_at: '2026-09-28T16:10:00Z',
-      created_at: '2024-06-05T10:15:00Z',
-    },
-    {
-      id: 104,
-      name: 'hu-timetable-manager',
-      description: 'Dynamic lecture schedule and classroom conflict detection web system.',
-      html_url: `https://github.com/${username}/hu-timetable-manager`,
-      homepage: 'https://hu-timetable-demo.vercel.app',
-      stargazers_count: 12,
-      forks_count: 3,
-      language: 'TypeScript',
-      topics: ['react', 'fullstack', 'scheduling', 'haramaya'],
-      updated_at: '2026-08-19T09:15:00Z',
-      created_at: '2024-11-20T12:00:00Z',
-    },
-    {
-      id: 105,
-      name: 'campus-clinic-ehr',
-      description: 'Student medical queuing, diagnosis indexing, and pharmacy inventory manager.',
-      html_url: `https://github.com/${username}/campus-clinic-ehr`,
-      homepage: null,
-      stargazers_count: 9,
-      forks_count: 2,
-      language: 'JavaScript',
-      topics: ['express', 'sql', 'health-informatics'],
-      updated_at: '2026-07-22T13:40:00Z',
-      created_at: '2024-04-12T14:30:00Z',
-    },
-    {
-      id: 106,
-      name: 'database-systems-coursework',
-      description: 'Laboratory assignments, SQL relational schema designs, and normal form proofs at HU.',
-      html_url: `https://github.com/${username}/database-systems-coursework`,
-      homepage: null,
-      stargazers_count: 7,
-      forks_count: 2,
-      language: 'SQL',
-      topics: ['database', 'postgresql', 'coursework', 'haramaya-university'],
-      updated_at: '2026-05-30T10:00:00Z',
-      created_at: '2024-02-14T08:00:00Z',
-    },
-  ];
+function inferProjectCategory(repo: GitHubRepo, username: string): Project['category'] {
+  const lowerName = repo.name.toLowerCase();
+  const lowerDesc = (repo.description || '').toLowerCase();
+  const lowerLang = (repo.language || '').toLowerCase();
+  const topics = repo.topics.map((t) => t.toLowerCase());
 
-  const totals = calculateRepoTotals(sampleRepos);
-  const langs = calculateLanguageBreakdown(sampleRepos);
-  const heatmap = generateContributionHeatmap({}, 42);
+  if (lowerName === username.toLowerCase() || topics.includes('research') || lowerDesc.includes('readme')) {
+    return 'Academic & Research';
+  }
+  if (
+    lowerLang === 'python' ||
+    lowerLang === 'r' ||
+    lowerLang === 'jupyter notebook' ||
+    topics.some((t) => ['data', 'ml', 'nlp', 'analytics', 'machine-learning', 'data-science'].includes(t))
+  ) {
+    return 'Data Analysis';
+  }
+  if (
+    lowerLang === 'sql' ||
+    lowerDesc.includes('system') ||
+    lowerDesc.includes('database') ||
+    topics.some((t) => ['database', 'sql', 'information-systems', 'management'].includes(t))
+  ) {
+    return 'Information Systems';
+  }
+  return 'Web Development';
+}
 
+/**
+ * Pure function: converts real GitHub repositories into portfolio Project entries.
+ */
+export function mapReposToProjects(repos: GitHubRepo[], username: string): Project[] {
+  const sorted = [...repos].sort((a, b) => {
+    if (b.stargazers_count !== a.stargazers_count) {
+      return b.stargazers_count - a.stargazers_count;
+    }
+    return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+  });
+
+  return sorted.map((repo) => {
+    const isProfileRepo = repo.name.toLowerCase() === username.toLowerCase();
+    const tags: string[] = [];
+    if (repo.language) tags.push(repo.language);
+    for (const topic of repo.topics || []) {
+      if (!tags.some((t) => t.toLowerCase() === topic.toLowerCase())) {
+        tags.push(topic);
+      }
+    }
+    if (tags.length === 0) tags.push('GitHub');
+
+    const title = repo.name
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+
+    const summary =
+      repo.description?.trim() ||
+      `Public ${repo.language || 'GitHub'} repository maintained by @${username}.`;
+
+    const updatedYear = String(new Date(repo.updated_at).getFullYear());
+    const statsSummary = `${repo.stargazers_count} star${repo.stargazers_count === 1 ? '' : 's'} · ${repo.forks_count} fork${repo.forks_count === 1 ? '' : 's'}`;
+
+    return {
+      id: `gh-${repo.id}`,
+      title: isProfileRepo ? `${repo.name} (Profile README)` : title,
+      category: inferProjectCategory(repo, username),
+      summary,
+      description: summary,
+      problem: `Public repository hosted on GitHub under ${username}/${repo.name}.`,
+      solution: repo.language
+        ? `Built primarily with ${repo.language}${repo.topics.length ? ` (${repo.topics.join(', ')})` : ''}.`
+        : 'Source code and documentation maintained directly on GitHub.',
+      impact: `Live GitHub metrics: ${statsSummary}.`,
+      tags: tags.slice(0, 6),
+      githubUrl: repo.html_url,
+      liveUrl: repo.homepage || '',
+      featured: !isProfileRepo || sorted.length <= 2,
+      year: updatedYear,
+    };
+  });
+}
+
+/**
+ * Honest empty GitHub state (used during initial load or when the API is unreachable).
+ * Contains zero fake/sample repositories or synthetic contributions.
+ */
+export function getEmptyGitHubStats(_username: string, error?: string): GitHubStats {
   return {
-    user: {
-      login: username,
-      name: 'Kalkidan Digafe',
-      avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
-      bio: 'Information Science Student at Haramaya University | Full-Stack & Data Enthusiast',
-      public_repos: sampleRepos.length,
-      followers: 34,
-      following: 28,
-      html_url: `https://github.com/${username}`,
-      created_at: '2023-09-01T00:00:00Z',
-    },
-    repos: sampleRepos,
-    topLanguages: langs,
-    totalStars: totals.totalStars,
-    totalForks: totals.totalForks,
-    mostStarredRepo: totals.mostStarredRepo,
-    heatmap,
-    lastSynced: new Date().toISOString(),
+    user: null,
+    repos: [],
+    topLanguages: [],
+    totalStars: 0,
+    totalForks: 0,
+    mostStarredRepo: undefined,
+    heatmap: generateContributionHeatmap({}),
+    lastSynced: '',
+    error,
   };
 }
 
 /**
- * Fetches real live GitHub user profile, public repositories, and events from GitHub REST API.
+ * Fetches live GitHub user profile, public repositories, and contribution history.
+ * Never fabricates sample repositories or pseudo-random commits.
  */
 export async function fetchGitHubData(username: string): Promise<GitHubStats> {
   const cleanUsername = username.trim();
   if (!cleanUsername) {
-    return getFallbackGitHubStats('KhalkidanAK');
+    return getEmptyGitHubStats('', 'No GitHub username configured.');
   }
 
   try {
@@ -353,28 +326,32 @@ export async function fetchGitHubData(username: string): Promise<GitHubStats> {
       Accept: 'application/vnd.github.v3+json',
     };
 
-    const [userRes, reposRes, eventsRes] = await Promise.all([
+    const [userRes, reposRes, eventsRes, contribRes] = await Promise.all([
       fetch(`https://api.github.com/users/${encodeURIComponent(cleanUsername)}`, { headers }),
       fetch(
         `https://api.github.com/users/${encodeURIComponent(cleanUsername)}/repos?per_page=100&sort=updated`,
         { headers }
       ),
       fetch(
-        `https://api.github.com/users/${encodeURIComponent(cleanUsername)}/events?per_page=100`,
+        `https://api.github.com/users/${encodeURIComponent(cleanUsername)}/events/public?per_page=100`,
         { headers }
+      ).catch(() => null),
+      fetch(
+        `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(cleanUsername)}?y=last`
       ).catch(() => null),
     ]);
 
     if (!userRes.ok) {
       if (userRes.status === 404) {
-        throw new Error(`GitHub user "${cleanUsername}" was not found.`);
+        return getEmptyGitHubStats(cleanUsername, `GitHub user "${cleanUsername}" was not found.`);
       }
       if (userRes.status === 403) {
-        const fallback = getFallbackGitHubStats(cleanUsername);
-        fallback.error = 'GitHub API hourly rate limit reached. Showing cached portfolio snapshot.';
-        return fallback;
+        return getEmptyGitHubStats(
+          cleanUsername,
+          'GitHub API rate limit reached. Please try syncing again later.'
+        );
       }
-      throw new Error(`GitHub API error: status ${userRes.status}`);
+      return getEmptyGitHubStats(cleanUsername, `GitHub API error (status ${userRes.status}).`);
     }
 
     const userData: GitHubUser = await userRes.json();
@@ -383,25 +360,46 @@ export async function fetchGitHubData(username: string): Promise<GitHubStats> {
     if (reposRes.ok) {
       const rawRepos = await reposRes.json();
       if (Array.isArray(rawRepos)) {
-        reposData = rawRepos.map((r: any) => ({
-          id: r.id,
-          name: r.name,
-          description: r.description || null,
-          html_url: r.html_url,
-          homepage: r.homepage || null,
-          stargazers_count: r.stargazers_count || 0,
-          forks_count: r.forks_count || 0,
-          language: r.language || null,
-          topics: Array.isArray(r.topics) ? r.topics : [],
-          updated_at: r.updated_at || new Date().toISOString(),
-          created_at: r.created_at || new Date().toISOString(),
-        }));
+        reposData = rawRepos
+          .filter((r: any) => !r.private)
+          .map((r: any) => ({
+            id: r.id,
+            name: r.name,
+            description: r.description || null,
+            html_url: r.html_url,
+            homepage: r.homepage || null,
+            stargazers_count: r.stargazers_count || 0,
+            forks_count: r.forks_count || 0,
+            language: r.language || null,
+            topics: Array.isArray(r.topics) ? r.topics : [],
+            updated_at: r.updated_at || new Date().toISOString(),
+            created_at: r.created_at || new Date().toISOString(),
+          }));
       }
     }
 
-    // Extract event commit dates if available
+    // Prefer full-year real contribution data from public contributions API;
+    // fall back to real GitHub public events if unavailable.
     const eventCounts: Record<string, number> = {};
-    if (eventsRes && eventsRes.ok) {
+    let loadedContributions = false;
+
+    if (contribRes && contribRes.ok) {
+      try {
+        const contribJson = await contribRes.json();
+        if (Array.isArray(contribJson?.contributions)) {
+          for (const item of contribJson.contributions) {
+            if (item?.date && typeof item.count === 'number' && item.count > 0) {
+              eventCounts[item.date] = item.count;
+            }
+          }
+          loadedContributions = true;
+        }
+      } catch {
+        // Fall through to GitHub public events
+      }
+    }
+
+    if (!loadedContributions && eventsRes && eventsRes.ok) {
       try {
         const events = await eventsRes.json();
         if (Array.isArray(events)) {
@@ -413,27 +411,12 @@ export async function fetchGitHubData(username: string): Promise<GitHubStats> {
             }
           }
         }
-      } catch (e) {
-        // Ignore event parsing failures
+      } catch {
+        // Ignore event parse failures
       }
     }
 
     const heatmap = generateContributionHeatmap(eventCounts);
-
-    if (reposData.length === 0) {
-      const sample = getFallbackGitHubStats(cleanUsername);
-      return {
-        user: userData,
-        repos: sample.repos,
-        topLanguages: sample.topLanguages,
-        totalStars: sample.totalStars,
-        totalForks: sample.totalForks,
-        mostStarredRepo: sample.mostStarredRepo,
-        heatmap,
-        lastSynced: new Date().toISOString(),
-      };
-    }
-
     const totals = calculateRepoTotals(reposData);
     const languages = calculateLanguageBreakdown(reposData);
 
@@ -448,8 +431,9 @@ export async function fetchGitHubData(username: string): Promise<GitHubStats> {
       lastSynced: new Date().toISOString(),
     };
   } catch (err: any) {
-    const fallback = getFallbackGitHubStats(cleanUsername);
-    fallback.error = err.message || 'Unable to connect to GitHub API. Showing cached snapshot.';
-    return fallback;
+    return getEmptyGitHubStats(
+      cleanUsername,
+      err?.message || 'Unable to connect to GitHub API right now.'
+    );
   }
 }

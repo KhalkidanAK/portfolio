@@ -7,7 +7,7 @@ import {
   isAdminAuthenticated,
   setAdminSession,
 } from './utils/storage';
-import { fetchGitHubData, getFallbackGitHubStats } from './utils/github';
+import { fetchGitHubData, getEmptyGitHubStats, mapReposToProjects } from './utils/github';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
@@ -98,7 +98,7 @@ export default function App() {
 
   // GitHub integration state
   const [gitHubStats, setGitHubStats] = useState<GitHubStats>(() =>
-    getFallbackGitHubStats(data.githubUsername)
+    getEmptyGitHubStats(data.githubUsername)
   );
   const [isSyncingGitHub, setIsSyncingGitHub] = useState<boolean>(false);
 
@@ -109,6 +109,7 @@ export default function App() {
       setGitHubStats(stats);
     } catch (err) {
       console.error('Error in GitHub sync:', err);
+      setGitHubStats(getEmptyGitHubStats(username, 'Unable to load GitHub data right now.'));
     } finally {
       setIsSyncingGitHub(false);
     }
@@ -117,6 +118,23 @@ export default function App() {
   useEffect(() => {
     loadGitHub(data.githubUsername);
   }, [data.githubUsername]);
+
+  // Overlay live GitHub profile data onto displayed profile
+  const displayProfile = {
+    ...data.profile,
+    avatarUrl: gitHubStats.user?.avatar_url || data.profile.avatarUrl,
+    bio: gitHubStats.user?.bio?.trim() || data.profile.bio,
+    socials: {
+      ...data.profile.socials,
+      github: gitHubStats.user?.html_url || `https://github.com/${data.githubUsername}`,
+    },
+  };
+
+  // Drive Projects directly from real GitHub repositories (plus any custom entries added in Admin CMS)
+  const liveGitHubProjects = mapReposToProjects(gitHubStats.repos, data.githubUsername);
+  const displayProjects = [...data.projects, ...liveGitHubProjects];
+  const featuredProjects = displayProjects.filter((p) => p.featured);
+  const homeProjects = featuredProjects.length > 0 ? featuredProjects : displayProjects;
 
   // Handle contact message submission
   const handleContactSubmit = (msg: {
@@ -153,7 +171,7 @@ export default function App() {
     <div className="min-h-screen bg-black text-zinc-100 flex flex-col font-sans selection:bg-pink-500 selection:text-black">
       {/* Navigation Header */}
       <Navbar
-        profile={data.profile}
+        profile={displayProfile}
         currentPage={currentPage}
         onNavigate={navigateTo}
         onOpenResume={() => setIsResumeModalOpen(true)}
@@ -201,7 +219,8 @@ export default function App() {
           <div className="space-y-16 pb-20 animate-in fade-in duration-200">
             {/* Hero Section */}
             <Hero
-              profile={data.profile}
+              profile={displayProfile}
+              repoCount={gitHubStats.user?.public_repos ?? gitHubStats.repos.length}
               onOpenResume={() => setIsResumeModalOpen(true)}
               onExploreProjects={() => navigateTo('projects')}
               onOpenContact={() => navigateTo('contact')}
@@ -361,8 +380,8 @@ export default function App() {
               </div>
             </section>
 
-            {/* Step 2 in Home Sequence: Featured Projects Showcase */}
-            <Projects projects={data.projects.filter((p) => p.featured)} />
+            {/* Step 2 in Home Sequence: Featured Projects Showcase (live from GitHub) */}
+            <Projects projects={homeProjects} isLoading={isSyncingGitHub && displayProjects.length === 0} />
 
             {/* Step 3 in Home Sequence: Live GitHub Ecosystem Highlights */}
             <GitHubShowcase
@@ -373,17 +392,17 @@ export default function App() {
             />
 
             {/* Step 4 in Home Sequence: Academic Foundation Section */}
-            <About profile={data.profile} />
+            <About profile={displayProfile} />
 
             {/* Step 5 in Home Sequence: Contact & Direct Collaboration */}
-            <Contact profile={data.profile} onSubmitMessage={handleContactSubmit} />
+            <Contact profile={displayProfile} onSubmitMessage={handleContactSubmit} />
           </div>
         )}
 
         {/* PAGE 2: PROJECTS (DEDICATED FULL DIRECTORY) */}
         {currentPage === 'projects' && (
           <div className="animate-in fade-in duration-200">
-            <Projects projects={data.projects} />
+            <Projects projects={displayProjects} isLoading={isSyncingGitHub && displayProjects.length === 0} />
             {/* Sequential Next / Prev Controls */}
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-between border-t border-zinc-900">
               <button
@@ -432,7 +451,7 @@ export default function App() {
         {/* PAGE 4: ACADEMIC & SKILLS MATRIX */}
         {currentPage === 'academic' && (
           <div className="animate-in fade-in duration-200">
-            <About profile={data.profile} />
+            <About profile={displayProfile} />
             <Skills skillCategories={data.skills} />
             <Experience timeline={data.timeline} />
             {/* Sequential Next / Prev Controls */}
@@ -456,7 +475,7 @@ export default function App() {
         {/* PAGE 5: DIRECT CHANNELS & CONTACT DESK */}
         {currentPage === 'contact' && (
           <div className="animate-in fade-in duration-200">
-            <Contact profile={data.profile} onSubmitMessage={handleContactSubmit} />
+            <Contact profile={displayProfile} onSubmitMessage={handleContactSubmit} />
             {/* Sequential Next / Prev Controls */}
             <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-between border-t border-zinc-900">
               <button
@@ -590,7 +609,7 @@ export default function App() {
       {/* Footer (Rendered on public pages) */}
       {currentPage !== 'admin' && (
         <Footer
-          profile={data.profile}
+          profile={displayProfile}
           currentPage={currentPage}
           onNavigate={navigateTo}
         />
@@ -598,7 +617,10 @@ export default function App() {
 
       {/* Resume / CV Modal */}
       {isResumeModalOpen && (
-        <ResumeModal data={data} onClose={() => setIsResumeModalOpen(false)} />
+        <ResumeModal
+          data={{ ...data, profile: displayProfile, projects: displayProjects }}
+          onClose={() => setIsResumeModalOpen(false)}
+        />
       )}
 
       {/* Admin Login Modal */}

@@ -4,6 +4,7 @@ import { ProfileData } from '../types/portfolio';
 
 interface HeroProps {
   profile: ProfileData;
+  repoCount?: number;
   onOpenResume: () => void;
   onExploreProjects: () => void;
   onOpenContact?: () => void;
@@ -11,6 +12,7 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({
   profile,
+  repoCount,
   onOpenResume,
   onExploreProjects,
   onOpenContact,
@@ -193,8 +195,10 @@ export const Hero: React.FC<HeroProps> = ({
                   <span className="text-[10px] text-zinc-400 font-mono tabular-nums">Class {profile.graduationYear}</span>
                 </div>
                 <div className="p-2 rounded-lg bg-black border border-pink-500/30">
-                  <span className="block text-base font-bold text-pink-400 font-mono tabular-nums">5+</span>
-                  <span className="text-[10px] text-zinc-400">Flagships</span>
+                  <span className="block text-base font-bold text-pink-400 font-mono tabular-nums">
+                    {repoCount ?? 0}
+                  </span>
+                  <span className="text-[10px] text-zinc-400">GitHub Repos</span>
                 </div>
                 <div className="p-2 rounded-lg bg-black border border-zinc-850">
                   <span className="block text-base font-bold text-white tracking-tight">HU</span>

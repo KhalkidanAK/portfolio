@@ -70,7 +70,11 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ data, onClose }) => {
               <span aria-hidden="true" className="text-zinc-700 print:text-zinc-400">·</span>
               <span>{profile.socials.linkedin}</span>
               <span aria-hidden="true" className="text-zinc-700 print:text-zinc-400">·</span>
-              <span>Telegram: @kalkidandigafe</span>
+              <span>Telegram: {(() => {
+                const raw = (profile.socials.telegram || '').trim();
+                const match = raw.match(/t\.me\/([^/?#]+)/i);
+                return match?.[1] ? `@${match[1]}` : raw || '—';
+              })()}</span>
             </div>
           </div>
 
