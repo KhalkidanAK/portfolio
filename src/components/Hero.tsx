@@ -54,10 +54,10 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Headline */}
             <div className="space-y-3">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-[1.15] [text-wrap:balance]">
-                Architecting <span className="text-pink-400">Information Systems</span> & Modern Digital Experiences.
+                3rd-Year <span className="text-pink-400">Information Science</span> Student at Haramaya University.
               </h1>
               <p className="text-base sm:text-lg text-zinc-300 font-normal leading-relaxed max-w-2xl">
-                I am <span className="text-white font-semibold">{profile.name}</span>, an Information Science undergraduate at Haramaya University in Ethiopia. I specialize in database systems, systems analysis, and modern full-stack web engineering to turn complex data into accessible, impact-driven software.
+                I am <span className="text-white font-semibold">{profile.name}</span>. {profile.bio}
               </p>
             </div>
 
@@ -166,24 +166,24 @@ export const Hero: React.FC<HeroProps> = ({
                 </div>
               </div>
 
-              {/* Academic Highlights */}
+              {/* Academic Highlights (aligned with GitHub README) */}
               <div className="space-y-3 pt-3 border-t border-zinc-850 text-xs text-zinc-300">
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Undergraduate Scholar:</strong> Information Science curriculum with emphasis on systems architecture & data engineering.
+                    <strong className="text-white">Information Systems:</strong> Modeling and designing structured systems for real-world needs.
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Active Community Mentor:</strong> Haramaya University Coding Club and student tech seminars.
+                    <strong className="text-white">Data &amp; Databases:</strong> Working with MySQL, PostgreSQL, MongoDB, SQL, and Python.
                   </span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-pink-400 shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-white">Ethiopian Context:</strong> Passionate about agricultural information networks and health record digital systems.
+                    <strong className="text-white">Full-Stack Web Dev:</strong> React, Tailwind CSS, Node.js, Express.js, and REST APIs.
                   </span>
                 </div>
               </div>
@@ -191,8 +191,8 @@ export const Hero: React.FC<HeroProps> = ({
               {/* Quick Metrics */}
               <div className="grid grid-cols-3 gap-2 pt-3 border-t border-zinc-850 text-center">
                 <div className="p-2 rounded-lg bg-black border border-zinc-850">
-                  <span className="block text-base font-bold text-white tracking-tight">B.Sc.</span>
-                  <span className="text-[10px] text-zinc-400 font-mono tabular-nums">Class {profile.graduationYear}</span>
+                  <span className="block text-base font-bold text-white tracking-tight">Year 3</span>
+                  <span className="text-[10px] text-zinc-400 font-mono tabular-nums">B.Sc. Student</span>
                 </div>
                 <div className="p-2 rounded-lg bg-black border border-pink-500/30">
                   <span className="block text-base font-bold text-pink-400 font-mono tabular-nums">

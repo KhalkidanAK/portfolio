@@ -56,7 +56,7 @@ test('export and import JSON cycle preserves data', () => {
   const exported = exportPortfolioJSON(INITIAL_PORTFOLIO_DATA);
   const result = importPortfolioJSON(exported);
   assert.equal(result.success, true);
-  assert.equal(result.data?.profile.name, 'Kalkidan Digafe');
+  assert.equal(result.data?.profile.name, 'Khalkidan');
   assert.equal(result.data?.projects.length, INITIAL_PORTFOLIO_DATA.projects.length);
 });
 

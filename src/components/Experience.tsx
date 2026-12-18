@@ -36,13 +36,13 @@ export const Experience: React.FC<ExperienceProps> = ({ timeline }) => {
         {/* Section Header */}
         <div className="max-w-2xl space-y-2 mb-12">
           <span className="text-xs font-semibold uppercase tracking-wider text-pink-400">
-            Academic Journey & Leadership
+            Academic Background &amp; Roadmap
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Education, Mentorship & Community Impact
+            Education &amp; Upcoming Projects
           </h2>
           <p className="text-sm text-zinc-400">
-            Milestones and student initiatives at Haramaya University College of Computing and Informatics.
+            Academic standing and planned open-source work from the @KhalkidanAK GitHub profile README.
           </p>
         </div>
 

@@ -10,27 +10,27 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
   const pillars = [
     {
       icon: Database,
-      title: 'Database Architecture & Information Retrieval',
+      title: 'Information Systems',
       description:
-        'Designing relational, document, and indexed storage systems that guarantee data integrity, fast querying, and standards-compliant cataloging.',
+        'Designing and modeling structured information systems that organize knowledge, streamline workflows, and support institutional decision-making.',
     },
     {
       icon: LayoutGrid,
-      title: 'Systems Analysis & Design',
+      title: 'Data & Databases',
       description:
-        'Transforming human institutional problems into structured software architectures through UML modeling, data flow diagrams, and iterative user testing.',
+        'Working with relational and document databases (MySQL, PostgreSQL, MongoDB) alongside SQL and Python for reliable storage and analysis.',
     },
     {
       icon: Globe,
-      title: 'Modern Full-Stack Web Development',
+      title: 'Full-Stack Web Development',
       description:
-        'Crafting accessible, high-performance web applications using React, TypeScript, Node.js, and modern styling libraries tailored for responsive devices.',
+        'Building responsive, maintainable web applications with HTML5, CSS3, JavaScript, React, Tailwind CSS, Node.js, Express.js, and REST APIs.',
     },
     {
       icon: BrainCircuit,
-      title: 'Data Science & Applied Analytics',
+      title: 'Research & Collaboration',
       description:
-        'Extracting meaningful patterns from unstructured datasets using Python, Pandas, and exploratory data mining to inform evidence-based decisions.',
+        'Exploring academic research, coursework labs, and open-source collaboration using Git, GitHub, VS Code, and Linux.',
     },
   ];
 
@@ -40,13 +40,13 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
         {/* Editorial Section Header */}
         <div className="max-w-2xl space-y-2 mb-12">
           <span className="text-xs font-semibold uppercase tracking-wider text-pink-400">
-            Academic Foundation & Vision
+            About Me & Core Focus Areas
           </span>
           <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
-            Information Science as an Engine for Real-World Problem Solving
+            3rd-Year Information Science Student at Haramaya University
           </h2>
           <p className="text-sm text-zinc-400 leading-relaxed">
-            Bridging theoretical computing, information governance, and software engineering at Haramaya University.
+            Focused on Information Systems, Data &amp; Databases, Full-Stack Web Development, and Research &amp; Collaboration.
           </p>
         </div>
 
@@ -54,27 +54,27 @@ export const About: React.FC<AboutProps> = ({ profile }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start mb-16">
           <div className="lg:col-span-7 space-y-4 text-zinc-300 text-sm leading-relaxed">
             <p>
-              Information Science sits at the vital intersection of human knowledge, data structures, and computational technologies. As a student at <strong className="text-white">Haramaya University</strong>, my studies are driven by a simple question: <em className="text-zinc-200">How can we design information ecosystems that empower everyday people and local institutions?</em>
+              I am <strong className="text-white">{profile.name}</strong>, a 3rd-year Information Science student at <strong className="text-white">{profile.university}</strong>. My studies focus on Information Systems, Data &amp; Databases, and Full-Stack Web Development.
             </p>
             <p>
-              Throughout my coursework and independent research, I focus on building software that solves concrete friction points in Ethiopia—from digitized academic repositories that prevent research loss to offline-capable advisory portals for agricultural communities across Harar and Dire Dawa.
+              I work across <strong className="text-zinc-200">Python, JavaScript, Java, SQL, HTML5, and CSS3</strong>, building interfaces with <strong className="text-zinc-200">React and Tailwind CSS</strong>, backend services with <strong className="text-zinc-200">Node.js, Express.js, and REST APIs</strong>, and data layers with <strong className="text-zinc-200">MySQL, PostgreSQL, and MongoDB</strong>.
             </p>
             <p>
-              I take pride in writing readable, maintainable TypeScript and Python, constructing normalized SQL schemas with rigorous integrity constraints, and collaborating with peers to nurture a thriving developer culture on campus.
+              My upcoming projects include an <em className="text-zinc-200">Information Management System</em>, a <em className="text-zinc-200">Full-Stack Web Application</em>, <em className="text-zinc-200">Data Analysis &amp; Visualization</em>, and a <em className="text-zinc-200">Coursework &amp; Labs Archive</em>.
             </p>
           </div>
 
           <div className="lg:col-span-5">
             <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-6 space-y-4 shadow-md shadow-pink-950/10">
               <span className="text-xs font-semibold text-pink-400 uppercase tracking-wider">
-                Academic Philosophy
+                Profile Snapshot
               </span>
               <blockquote className="text-base font-medium text-zinc-200 italic leading-snug">
-                “Data is only as valuable as the human decisions it enables. Effective information architecture organizes complexity so innovation can emerge.”
+                “{profile.philosophy || 'Built with curiosity — turning information, databases, and full-stack web engineering into practical systems.'}”
               </blockquote>
               <div className="pt-3 border-t border-zinc-850 flex items-center justify-between text-xs text-zinc-400">
-                <span>Kalkidan Digafe</span>
-                <span>Haramaya University, 2026</span>
+                <span>{profile.name}</span>
+                <span>{profile.university} · 3rd Year</span>
               </div>
             </div>
           </div>

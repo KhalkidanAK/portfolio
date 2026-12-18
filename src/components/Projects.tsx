@@ -15,57 +15,29 @@ export const Projects: React.FC<ProjectsProps> = ({ projects, isLoading = false 
   const [featuredOnly, setFeaturedOnly] = useState(false);
   const [activeModalProject, setActiveModalProject] = useState<Project | null>(null);
 
-  // Core type tags requested: 'Web', 'Data', 'Mobile', followed by prominent technologies
+  // Build filter tags dynamically from real projects (no empty 0-count pills)
   const filterTags = useMemo(() => {
-    const baseCoreTags = ['All', 'Web', 'Data', 'Mobile'];
-    const otherTags = ['Information Systems', 'PostgreSQL', 'Full-Stack', 'AI / NLP', 'React', 'Python'];
-
-    // Combine while ensuring unique
-    const uniqueList: string[] = [...baseCoreTags];
-    otherTags.forEach((tag) => {
-      if (!uniqueList.includes(tag)) {
-        uniqueList.push(tag);
-      }
+    const counts = new Map<string, number>();
+    projects.forEach((project) => {
+      project.tags.forEach((rawTag) => {
+        const tag = rawTag.trim();
+        if (!tag) return;
+        counts.set(tag, (counts.get(tag) || 0) + 1);
+      });
     });
 
-    return uniqueList;
-  }, []);
+    const sortedTags = Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([tag]) => tag);
+
+    return ['All', ...sortedTags];
+  }, [projects]);
 
   // Helper function to check if a project matches a tag
   const projectMatchesTag = (project: Project, tag: string): boolean => {
     if (tag === 'All') return true;
-
     const lowerTag = tag.toLowerCase();
-
-    // Special matching for core requested types
-    if (lowerTag === 'web') {
-      return (
-        project.category === 'Web Development' ||
-        project.tags.some((t) => t.toLowerCase().includes('web') || t.toLowerCase() === 'react' || t.toLowerCase() === 'next.js')
-      );
-    }
-
-    if (lowerTag === 'data') {
-      return (
-        project.category === 'Data Analysis' ||
-        project.tags.some((t) => t.toLowerCase().includes('data') || t.toLowerCase() === 'pandas' || t.toLowerCase().includes('nlp'))
-      );
-    }
-
-    if (lowerTag === 'mobile') {
-      return project.tags.some(
-        (t) => t.toLowerCase().includes('mobile') || t.toLowerCase() === 'pwa' || t.toLowerCase().includes('responsive')
-      );
-    }
-
-    if (lowerTag === 'ai / nlp' || lowerTag === 'nlp' || lowerTag === 'ai') {
-      return project.tags.some(
-        (t) => t.toLowerCase().includes('nlp') || t.toLowerCase().includes('ai') || t.toLowerCase().includes('machine learning')
-      );
-    }
-
-    // Exact or substring match in tags
-    return project.tags.some((t) => t.toLowerCase().includes(lowerTag) || lowerTag.includes(t.toLowerCase()));
+    return project.tags.some((t) => t.trim().toLowerCase() === lowerTag);
   };
 
   // Calculate count for each tag

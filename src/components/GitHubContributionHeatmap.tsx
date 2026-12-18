@@ -71,7 +71,8 @@ export const GitHubContributionHeatmap: React.FC<GitHubContributionHeatmapProps>
           <div className="flex items-center gap-1.5 text-zinc-300">
             <Zap className="w-3.5 h-3.5 text-pink-400" />
             <span>
-              <strong className="text-white font-mono">{totalContributions}</strong> contributions
+              <strong className="text-white font-mono">{totalContributions}</strong>{' '}
+              {totalContributions === 1 ? 'contribution' : 'contributions'}
             </span>
           </div>
 
@@ -82,7 +83,8 @@ export const GitHubContributionHeatmap: React.FC<GitHubContributionHeatmapProps>
           <div className="flex items-center gap-1.5 text-zinc-300">
             <Flame className="w-3.5 h-3.5 text-pink-400" />
             <span>
-              <strong className="text-white font-mono">{currentStreak}</strong> day streak
+              <strong className="text-white font-mono">{currentStreak}</strong>{' '}
+              {currentStreak === 1 ? 'day' : 'days'} streak
             </span>
           </div>
 
@@ -93,7 +95,8 @@ export const GitHubContributionHeatmap: React.FC<GitHubContributionHeatmapProps>
           <div className="hidden sm:flex items-center gap-1.5 text-zinc-300">
             <Award className="w-3.5 h-3.5 text-pink-400" />
             <span>
-              Peak: <strong className="text-white font-mono">{longestStreak}</strong> days
+              Peak: <strong className="text-white font-mono">{longestStreak}</strong>{' '}
+              {longestStreak === 1 ? 'day' : 'days'}
             </span>
           </div>
         </div>

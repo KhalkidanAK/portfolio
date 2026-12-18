@@ -155,10 +155,19 @@ export const GitHubShowcase: React.FC<GitHubShowcaseProps> = ({
               </p>
             </div>
             <div className="pt-3 border-t border-zinc-850 flex items-center justify-between text-[11px] text-zinc-400">
-              <span className="truncate max-w-[130px]" title={topStarred.name}>
-                Top: <strong className="text-pink-300">{topStarred.name}</strong>
-              </span>
-              <span className="text-zinc-400 font-mono tabular-nums">~{avgStarsPerRepo}/repo</span>
+              {stats.totalStars > 0 ? (
+                <>
+                  <span className="truncate max-w-[130px]" title={topStarred.name}>
+                    Top: <strong className="text-pink-300">{topStarred.name}</strong>
+                  </span>
+                  <span className="text-zinc-400 font-mono tabular-nums">~{avgStarsPerRepo}/repo</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-zinc-500">No stars yet</span>
+                  <span className="text-zinc-500 font-mono tabular-nums">0/repo</span>
+                </>
+              )}
             </div>
           </div>
 
@@ -182,7 +191,9 @@ export const GitHubShowcase: React.FC<GitHubShowcaseProps> = ({
               <span>
                 Following: <strong className="text-zinc-200 font-mono tabular-nums">{followingCount}</strong>
               </span>
-              <span className="text-pink-400 font-medium">Active Peer</span>
+              <span className={followersCount > 0 || followingCount > 0 ? 'text-pink-400 font-medium' : 'text-zinc-500 font-medium'}>
+                {followersCount > 0 || followingCount > 0 ? 'Active Peer' : 'Growing Network'}
+              </span>
             </div>
           </div>
 
@@ -204,7 +215,9 @@ export const GitHubShowcase: React.FC<GitHubShowcaseProps> = ({
             </div>
             <div className="pt-3 border-t border-zinc-850 flex items-center justify-between text-[11px] text-zinc-400">
               <span className="text-zinc-400">Code Reusability</span>
-              <span className="text-pink-400 font-medium">High Impact</span>
+              <span className={stats.totalForks > 0 ? 'text-pink-400 font-medium' : 'text-zinc-500 font-medium'}>
+                {stats.totalForks > 0 ? 'High Impact' : 'Open Source'}
+              </span>
             </div>
           </div>
         </div>
@@ -296,7 +309,7 @@ export const GitHubShowcase: React.FC<GitHubShowcaseProps> = ({
 
                   {/* Description */}
                   <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
-                    {repo.description || 'Public GitHub repository by Kalkidan Digafe.'}
+                    {repo.description || `Public GitHub repository by @${githubUsername}.`}
                   </p>
 
                   {/* Unboxed Metadata (Topic Tags & Language) */}
