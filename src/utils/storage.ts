@@ -1,7 +1,7 @@
 import { INITIAL_PORTFOLIO_DATA } from '../data/initialData';
 import { ContactMessage, PortfolioData, ProfileData, Project, SkillCategory, TimelineItem } from '../types/portfolio';
 
-const STORAGE_KEY = 'kalkidan_portfolio_data_v3';
+const STORAGE_KEY = 'kalkidan_portfolio_data_v4';
 const ADMIN_SESSION_KEY = 'kalkidan_admin_authenticated';
 
 /**

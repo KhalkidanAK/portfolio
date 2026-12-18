@@ -13,7 +13,7 @@ export const INITIAL_PORTFOLIO_DATA: PortfolioData = {
 My tech stack includes Python, JavaScript, Java, SQL, HTML5, and CSS3; React, Tailwind CSS, Node.js, Express.js, and REST APIs; MySQL, PostgreSQL, and MongoDB; and Git, GitHub, VS Code, and Linux.`,
     graduationYear: '2026',
     status: '3rd Year · Information Science',
-    avatarUrl: 'https://avatars.githubusercontent.com/u/286082918?v=4',
+    avatarUrl: '/profile.jpg',
     resumeUrl: '',
     backgroundBio: 'Khalkidan is a 3rd-year Information Science student at Haramaya University focused on Information Systems, Data & Databases, Full-Stack Web Development, and Research & Collaboration.',
     academicBackground: 'Enrolled in the B.Sc. Information Science program at Haramaya University (3rd Year). Focused on Information Systems, Data & Databases, Full-Stack Web Development, and Research & Collaboration.',

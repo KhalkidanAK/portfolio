@@ -217,7 +217,7 @@ export const Hero: React.FC<HeroProps> = ({
                         <img
                           src={profile.avatarUrl}
                           alt={profile.name}
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-cover object-[50%_45%]"
                           onError={() => setPhotoError(true)}
                         />
                       )}
@@ -290,7 +290,7 @@ export const Hero: React.FC<HeroProps> = ({
                     <img
                       src={profile.avatarUrl}
                       alt={`${profile.name} full portrait`}
-                      className="absolute inset-0 h-full w-full object-cover object-center"
+                      className="absolute inset-0 h-full w-full object-cover object-[50%_45%]"
                       onError={() => setPhotoError(true)}
                     />
                   ) : (

@@ -119,10 +119,10 @@ export default function App() {
     loadGitHub(data.githubUsername);
   }, [data.githubUsername]);
 
-  // Overlay live GitHub profile data onto displayed profile
+  // Overlay live GitHub profile data onto displayed profile (keep bundled/custom photo ahead of GitHub default identicon)
   const displayProfile = {
     ...data.profile,
-    avatarUrl: gitHubStats.user?.avatar_url || data.profile.avatarUrl,
+    avatarUrl: data.profile.avatarUrl || gitHubStats.user?.avatar_url || '/profile.jpg',
     bio: gitHubStats.user?.bio?.trim() || data.profile.bio,
     socials: {
       ...data.profile.socials,
