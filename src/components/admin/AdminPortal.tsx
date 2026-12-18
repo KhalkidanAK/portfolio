@@ -124,7 +124,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   // GitHub Settings Save
   const handleSaveGitHubUsername = (e: React.FormEvent) => {
     e.preventDefault();
-    const clean = githubUsernameInput.trim() || 'kalkidandigafe';
+    const clean = githubUsernameInput.trim() || 'KhalkidanAK';
     const updated: PortfolioData = {
       ...data,
       githubUsername: clean,
@@ -846,7 +846,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <label className="text-xs font-medium text-zinc-300">GitHub Repository Link</label>
                       <input
                         type="text"
-                        placeholder="https://github.com/kalkidandigafe/..."
+                        placeholder="https://github.com/KhalkidanAK/..."
                         value={projectForm.githubUrl}
                         onChange={(e) => setProjectForm({ ...projectForm, githubUrl: e.target.value })}
                         className="w-full px-3 py-2 text-xs rounded-lg bg-black border border-zinc-800 text-zinc-200"
@@ -1059,7 +1059,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       type="text"
                       value={githubUsernameInput}
                       onChange={(e) => setGithubUsernameInput(e.target.value)}
-                      placeholder="e.g. kalkidandigafe"
+                      placeholder="e.g. KhalkidanAK"
                       className="w-full pl-7 pr-3 py-2 text-xs rounded-lg bg-black border border-zinc-800 text-zinc-200 focus:outline-none focus:border-pink-500"
                     />
                   </div>

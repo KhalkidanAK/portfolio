@@ -345,7 +345,7 @@ export function getFallbackGitHubStats(username: string): GitHubStats {
 export async function fetchGitHubData(username: string): Promise<GitHubStats> {
   const cleanUsername = username.trim();
   if (!cleanUsername) {
-    return getFallbackGitHubStats('kalkidandigafe');
+    return getFallbackGitHubStats('KhalkidanAK');
   }
 
   try {
