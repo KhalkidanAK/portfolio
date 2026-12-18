@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   User,
   FolderGit2,
@@ -19,23 +19,19 @@ import {
   Star,
   FileJson,
   RotateCcw,
-  AlertCircle,
-  Eye,
   LayoutDashboard,
-  Zap,
 } from 'lucide-react';
 import {
-  ContactMessage,
   PortfolioData,
   ProfileData,
   Project,
-  SkillCategory,
   TimelineItem,
 } from '../../types/portfolio';
-import { exportPortfolioJSON, importPortfolioJSON } from '../../utils/storage';
+import { exportPortfolioJSON, importPortfolioJSON, resetPortfolioData, sanitizeUrl } from '../../utils/storage';
 
 interface AdminPortalProps {
   data: PortfolioData;
+  gitHubRepoCount?: number;
   onUpdateData: (newData: PortfolioData) => void;
   onExit: () => void;
   onSignOut: () => void;
@@ -55,6 +51,7 @@ type AdminTab =
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({
   data,
+  gitHubRepoCount = 0,
   onUpdateData,
   onExit,
   onSignOut,
@@ -104,21 +101,55 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
   // Passcode setting
   const [newPasscode, setNewPasscode] = useState(data.adminPasscode);
+  const toastTimerRef = useRef<number | null>(null);
+
+  // Keep form inputs in sync when data changes (e.g. JSON import or reset)
+  useEffect(() => {
+    setProfileForm(data.profile);
+    setGithubUsernameInput(data.githubUsername);
+    setNewPasscode(data.adminPasscode);
+  }, [data.profile, data.githubUsername, data.adminPasscode]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const showNotification = (msg: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setSaveToast(msg);
-    setTimeout(() => setSaveToast(null), 3000);
+    toastTimerRef.current = window.setTimeout(() => {
+      setSaveToast(null);
+      toastTimerRef.current = null;
+    }, 3000);
   };
 
   // Profile Save
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    const sanitizedProfile: ProfileData = {
+      ...profileForm,
+      avatarUrl: sanitizeUrl(profileForm.avatarUrl) || '/profile.jpg',
+      socials: {
+        ...profileForm.socials,
+        github: sanitizeUrl(profileForm.socials.github),
+        linkedin: sanitizeUrl(profileForm.socials.linkedin),
+        telegram: sanitizeUrl(profileForm.socials.telegram),
+        twitter: sanitizeUrl(profileForm.socials.twitter),
+        website: sanitizeUrl(profileForm.socials.website),
+      },
+    };
     const updated: PortfolioData = {
       ...data,
-      profile: profileForm,
+      profile: sanitizedProfile,
     };
     onUpdateData(updated);
-    showNotification('Profile & Social Links updated successfully!');
+    showNotification('Profile & Social Links updated locally!');
   };
 
   // GitHub Settings Save
@@ -186,15 +217,22 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       .map((t) => t.trim())
       .filter(Boolean);
 
+    const sanitizedProjectFields = {
+      ...projectForm,
+      imageUrl: sanitizeUrl(projectForm.imageUrl),
+      githubUrl: sanitizeUrl(projectForm.githubUrl),
+      liveUrl: sanitizeUrl(projectForm.liveUrl),
+    };
+
     let updatedProjects: Project[];
     if (editingProject) {
       updatedProjects = data.projects.map((p) =>
-        p.id === editingProject.id ? { ...projectForm, id: editingProject.id, tags: parsedTags } : p
+        p.id === editingProject.id ? { ...sanitizedProjectFields, id: editingProject.id, tags: parsedTags } : p
       );
       showNotification('Project updated.');
     } else {
       const newProj: Project = {
-        ...projectForm,
+        ...sanitizedProjectFields,
         id: `proj-${Date.now()}`,
         tags: parsedTags,
       };
@@ -261,16 +299,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       }
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
 
   const handleResetDefaults = () => {
     if (
       confirm(
-        'Are you sure you want to reset all portfolio data to default Information Science scholar content?'
+        'Are you sure you want to reset all local portfolio data back to the default @KhalkidanAK profile?'
       )
     ) {
-      localStorage.removeItem('kalkidan_portfolio_data_v1');
-      window.location.reload();
+      const resetData = resetPortfolioData();
+      onUpdateData(resetData);
+      showNotification('Portfolio reset to defaults.');
     }
   };
 
@@ -303,7 +343,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           <div className="flex items-center gap-3">
             {saveToast && (
-              <span className="text-xs font-medium text-pink-400 animate-fade-in flex items-center gap-1">
+              <span className="text-xs font-medium text-pink-400 flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" />
                 {saveToast}
               </span>
@@ -489,7 +529,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   {data.projects.length}
                 </div>
                 <p className="text-[11px] text-pink-400 font-medium">
-                  {data.projects.filter((p) => p.featured).length} featured on portfolio
+                  + {gitHubRepoCount} live from GitHub
                 </p>
               </div>
 
@@ -988,11 +1028,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <div className="space-y-1 max-w-xl">
                     <div className="flex items-center gap-2 text-xs text-zinc-400">
                       <span className="text-pink-400 font-medium">{proj.category}</span>
-                      <span aria-hidden="true" className="text-slate-700">·</span>
+                      <span aria-hidden="true" className="text-zinc-700">·</span>
                       <span>{proj.year}</span>
                       {proj.featured && (
                         <>
-                          <span aria-hidden="true" className="text-slate-700">·</span>
+                          <span aria-hidden="true" className="text-zinc-700">·</span>
                           <span className="text-pink-400 font-semibold">Featured</span>
                         </>
                       )}
@@ -1100,7 +1140,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <ul className="list-disc list-inside space-y-1 text-zinc-400">
                 <li>Fetches real-time public repositories from GitHub REST API v3.</li>
                 <li>Calculates aggregate stars, forks, and percentage distributions for languages like TypeScript, Python, and SQL.</li>
-                <li>Seamlessly falls back to cached snapshots if GitHub's rate limit (60 requests/hr unauthenticated) is reached.</li>
+                <li>Shows an honest empty state (no fake/sample repos) if GitHub&apos;s rate limit (60 requests/hr unauthenticated) is reached.</li>
               </ul>
             </div>
           </div>
@@ -1148,8 +1188,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               value={skill.level}
                               onChange={(e) => {
                                 const newLevel = parseInt(e.target.value, 10);
-                                const newSkills = [...data.skills];
-                                newSkills[catIndex].skills[skillIndex].level = newLevel;
+                                const newSkills = data.skills.map((cat, cIdx) =>
+                                  cIdx !== catIndex
+                                    ? cat
+                                    : {
+                                        ...cat,
+                                        skills: cat.skills.map((s, sIdx) =>
+                                          sIdx !== skillIndex ? s : { ...s, level: newLevel }
+                                        ),
+                                      }
+                                );
                                 onUpdateData({ ...data, skills: newSkills });
                               }}
                               className="w-24 accent-pink-500"
@@ -1161,8 +1209,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                           <button
                             onClick={() => {
-                              const newSkills = [...data.skills];
-                              newSkills[catIndex].skills.splice(skillIndex, 1);
+                              const newSkills = data.skills.map((cat, cIdx) =>
+                                cIdx !== catIndex
+                                  ? cat
+                                  : {
+                                      ...cat,
+                                      skills: cat.skills.filter((_, sIdx) => sIdx !== skillIndex),
+                                    }
+                              );
                               onUpdateData({ ...data, skills: newSkills });
                               showNotification(`Removed ${skill.name}`);
                             }}
@@ -1222,6 +1276,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     };
 
                     onUpdateData({ ...data, timeline: [newItem, ...data.timeline] });
+                    setTimelineForm({
+                      title: '',
+                      organization: '',
+                      location: 'Haramaya, Ethiopia',
+                      period: '2024 - Present',
+                      type: 'experience',
+                      description: '',
+                      highlights: [],
+                    });
+                    setTimelineHighlightsInput('');
                     setIsAddingTimeline(false);
                     showNotification('Timeline entry saved.');
                   }}
@@ -1337,14 +1401,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 text-xs text-zinc-400">
                       <span className="text-pink-400 capitalize">{item.type}</span>
-                      <span aria-hidden="true" className="text-slate-700">·</span>
+                      <span aria-hidden="true" className="text-zinc-700">·</span>
                       <span>{item.period}</span>
-                      <span aria-hidden="true" className="text-slate-700">·</span>
+                      <span aria-hidden="true" className="text-zinc-700">·</span>
                       <span>{item.location}</span>
                     </div>
                     <h3 className="text-sm font-bold text-white">{item.title}</h3>
                     <p className="text-xs text-zinc-300">{item.organization}</p>
                     <p className="text-xs text-zinc-400 pt-1">{item.description}</p>
+                    {item.highlights && item.highlights.length > 0 && (
+                      <ul className="list-disc list-inside text-[11px] text-zinc-400 pt-1 space-y-0.5">
+                        {item.highlights.map((h, i) => (
+                          <li key={i}>{h}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
 
                   <button
@@ -1419,9 +1490,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <div className="pt-2 flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <a
-                          href={`mailto:${msg.email}?subject=Re: ${encodeURIComponent(
-                            msg.subject
-                          )}&body=Hello ${encodeURIComponent(msg.name)},\n\nThank you for reaching out!`}
+                          href={`mailto:${encodeURIComponent(msg.email)}?subject=${encodeURIComponent(
+                            `Re: ${msg.subject}`
+                          )}&body=${encodeURIComponent(
+                            `Hello ${msg.name},\n\nThank you for reaching out!`
+                          )}`}
                           className="px-3 py-1.5 rounded-lg bg-pink-500 text-black text-xs font-semibold hover:bg-pink-400 inline-flex items-center gap-1.5"
                         >
                           <Mail className="w-3.5 h-3.5" />
@@ -1468,7 +1541,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <label className="text-xs text-zinc-300 block">Passcode</label>
                 <div className="flex gap-2">
                   <input
-                    type="text"
+                    type="password"
                     value={newPasscode}
                     onChange={(e) => setNewPasscode(e.target.value)}
                     className="w-full px-3 py-2 text-xs rounded-lg bg-black border border-zinc-800 text-zinc-200 font-mono"
@@ -1516,7 +1589,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <div className="pt-6 border-t border-zinc-800 space-y-3">
               <h3 className="text-sm font-bold text-red-400">Reset to Defaults</h3>
               <p className="text-xs text-zinc-400">
-                Restore the default Information Science scholar profile for Kalkidan Digafe at Haramaya University.
+                Restore the default @KhalkidanAK profile from the GitHub README (clears local browser edits).
               </p>
               <button
                 onClick={handleResetDefaults}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { appendContactMessage, setMessageStatus, removeMessage, importPortfolioJSON, exportPortfolioJSON } from './storage';
+import { appendContactMessage, setMessageStatus, removeMessage, importPortfolioJSON, exportPortfolioJSON, sanitizeUrl } from './storage';
 import { INITIAL_PORTFOLIO_DATA } from '../data/initialData';
 
 test('appendContactMessage prepends new message and sets default flags', () => {
@@ -58,6 +58,21 @@ test('export and import JSON cycle preserves data', () => {
   assert.equal(result.success, true);
   assert.equal(result.data?.profile.name, 'Khalkidan');
   assert.equal(result.data?.projects.length, INITIAL_PORTFOLIO_DATA.projects.length);
+});
+
+test('exportPortfolioJSON omits plaintext adminPasscode by default', () => {
+  const exported = exportPortfolioJSON(INITIAL_PORTFOLIO_DATA);
+  const parsed = JSON.parse(exported);
+  assert.equal(parsed.adminPasscode, undefined);
+});
+
+test('sanitizeUrl allows safe schemes and blocks javascript/data URLs', () => {
+  assert.equal(sanitizeUrl('https://github.com/KhalkidanAK'), 'https://github.com/KhalkidanAK');
+  assert.equal(sanitizeUrl('/profile.jpg'), '/profile.jpg');
+  assert.equal(sanitizeUrl('mailto:test@example.com'), 'mailto:test@example.com');
+  assert.equal(sanitizeUrl('javascript:alert(1)'), '');
+  assert.equal(sanitizeUrl('data:text/html,<script>alert(1)</script>'), '');
+  assert.equal(sanitizeUrl('//evil.example.com'), '');
 });
 
 test('importPortfolioJSON rejects invalid formats', () => {

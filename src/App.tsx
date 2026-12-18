@@ -18,7 +18,6 @@ import { Experience } from './components/Experience';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { ResumeModal } from './components/ResumeModal';
-import { AdminLoginModal } from './components/admin/AdminLoginModal';
 import { AdminPortal } from './components/admin/AdminPortal';
 import {
   ArrowRight,
@@ -38,7 +37,6 @@ import {
 export default function App() {
   const [data, setData] = useState<PortfolioData>(() => loadPortfolioData());
   const [isAdmin, setIsAdmin] = useState<boolean>(() => isAdminAuthenticated());
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
   const [isResumeModalOpen, setIsResumeModalOpen] = useState<boolean>(false);
   const [inlinePasscode, setInlinePasscode] = useState('');
   const [inlinePasscodeError, setInlinePasscodeError] = useState<string | null>(null);
@@ -157,7 +155,6 @@ export default function App() {
   const handleAdminLoginSuccess = () => {
     setIsAdmin(true);
     setAdminSession(true);
-    setIsLoginModalOpen(false);
     navigateTo('admin');
   };
 
@@ -500,6 +497,7 @@ export default function App() {
             {isAdmin ? (
               <AdminPortal
                 data={data}
+                gitHubRepoCount={gitHubStats.repos.length}
                 onUpdateData={handleUpdateData}
                 onExit={() => navigateTo('home')}
                 onSignOut={handleAdminSignOut}
@@ -515,10 +513,10 @@ export default function App() {
                     </div>
                     <div>
                       <h2 className="text-lg font-bold text-white flex items-center gap-1.5">
-                        <span>Admin CMS Authentication</span>
-                        <span className="text-xs text-pink-400 font-mono">/ Kalkidan</span>
+                        <span>Admin CMS (Local Preview)</span>
+                        <span className="text-xs text-pink-400 font-mono">/ {data.profile.name}</span>
                       </h2>
-                      <p className="text-xs text-zinc-400">Unlock project editor, metrics & message inbox</p>
+                      <p className="text-xs text-zinc-400">Edits save in this browser&apos;s localStorage only (no backend auth).</p>
                     </div>
                   </div>
 
@@ -614,15 +612,6 @@ export default function App() {
         <ResumeModal
           data={{ ...data, profile: displayProfile, projects: displayProjects }}
           onClose={() => setIsResumeModalOpen(false)}
-        />
-      )}
-
-      {/* Admin Login Modal */}
-      {isLoginModalOpen && (
-        <AdminLoginModal
-          correctPasscode={data.adminPasscode}
-          onSuccess={handleAdminLoginSuccess}
-          onClose={() => setIsLoginModalOpen(false)}
         />
       )}
     </div>

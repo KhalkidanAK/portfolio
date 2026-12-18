@@ -1,8 +1,27 @@
 import { INITIAL_PORTFOLIO_DATA } from '../data/initialData';
 import { ContactMessage, PortfolioData, ProfileData, Project, SkillCategory, TimelineItem } from '../types/portfolio';
 
-const STORAGE_KEY = 'kalkidan_portfolio_data_v4';
+export const STORAGE_KEY = 'kalkidan_portfolio_data_v4';
 const ADMIN_SESSION_KEY = 'kalkidan_admin_authenticated';
+
+/**
+ * Validates and sanitizes user-supplied URLs to block unsafe schemes (e.g. javascript:).
+ * Allows empty strings, relative paths starting with "/", http:, https:, and mailto:.
+ */
+export function sanitizeUrl(raw: string | undefined): string {
+  const value = (raw || '').trim();
+  if (!value) return '';
+  if (value.startsWith('/') && !value.startsWith('//')) return value;
+  try {
+    const parsed = new URL(value);
+    if (['https:', 'http:', 'mailto:'].includes(parsed.protocol)) {
+      return value;
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
 
 /**
  * Loads portfolio data from localStorage with graceful fallback and schema merging.
@@ -65,9 +84,13 @@ export function resetPortfolioData(): PortfolioData {
 
 /**
  * Exports data to JSON string for backup.
+ * Omits plaintext adminPasscode by default for safety.
  */
-export function exportPortfolioJSON(data: PortfolioData): string {
-  return JSON.stringify(data, null, 2);
+export function exportPortfolioJSON(data: PortfolioData, includePasscode = false): string {
+  const payload = includePasscode
+    ? data
+    : { ...data, adminPasscode: undefined };
+  return JSON.stringify(payload, null, 2);
 }
 
 /**
