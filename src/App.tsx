@@ -607,13 +607,7 @@ export default function App() {
       </main>
 
       {/* Footer (Rendered on public pages) */}
-      {currentPage !== 'admin' && (
-        <Footer
-          profile={displayProfile}
-          currentPage={currentPage}
-          onNavigate={navigateTo}
-        />
-      )}
+      {currentPage !== 'admin' && <Footer profile={displayProfile} />}
 
       {/* Resume / CV Modal */}
       {isResumeModalOpen && (

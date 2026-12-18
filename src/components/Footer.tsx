@@ -1,25 +1,15 @@
 import React from 'react';
-import { ArrowUp, Github, Linkedin, Send, Mail, ChevronRight } from 'lucide-react';
-import { PageRoute, ProfileData } from '../types/portfolio';
+import { ArrowUp, Github, Linkedin, Send, Mail } from 'lucide-react';
+import { ProfileData } from '../types/portfolio';
 
 interface FooterProps {
   profile: ProfileData;
-  currentPage?: PageRoute;
-  onNavigate?: (page: PageRoute) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ profile, currentPage, onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ profile }) => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  const sequencePages: { id: PageRoute; label: string }[] = [
-    { id: 'home', label: 'Home' },
-    { id: 'projects', label: 'Projects' },
-    { id: 'github', label: 'GitHub' },
-    { id: 'academic', label: 'Academic' },
-    { id: 'contact', label: 'Contact' },
-  ];
 
   return (
     <footer className="border-t border-zinc-900 bg-black py-12 text-zinc-400 text-xs">
@@ -85,38 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ profile, currentPage, onNavigate
           </div>
         </div>
 
-        {/* Page Sequence Navigation */}
-        {onNavigate && (
-          <div className="mt-8 pt-6 border-t border-zinc-900/80 flex flex-col md:flex-row items-center justify-between gap-4">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-              Page Sequence:
-            </span>
-            <nav className="flex flex-wrap items-center justify-center gap-1 sm:gap-2">
-              {sequencePages.map((item, idx) => {
-                const isActive = currentPage === item.id;
-                return (
-                  <React.Fragment key={item.id}>
-                    <button
-                      onClick={() => onNavigate(item.id)}
-                      className={`px-2.5 py-1 rounded text-xs transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-pink-500/20 text-pink-300 font-semibold border border-pink-500/30'
-                          : 'text-zinc-400 hover:text-pink-400 hover:bg-zinc-900'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                    {idx < sequencePages.length - 1 && (
-                      <ChevronRight className="w-3 h-3 text-zinc-700 shrink-0" />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-            </nav>
-          </div>
-        )}
-
-        <div className="mt-6 pt-6 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-600">
+        <div className="mt-8 pt-6 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-600">
           <p>© {new Date().getFullYear()} {profile.name}. Information Science & Software Portfolio.</p>
           <p className="mt-2 sm:mt-0">Crafted in pure Pink & Black for high-impact presence.</p>
         </div>
