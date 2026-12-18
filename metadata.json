@@ -1,0 +1,6 @@
+{
+  "name": "Kalkidan Digafe - Information Science Portfolio",
+  "description": "Professional portfolio for Kalkidan Digafe, Information Science student at Haramaya University, Ethiopia. Features live GitHub integration, project showcase, and admin CMS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
