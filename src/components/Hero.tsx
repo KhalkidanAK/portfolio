@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Github, Linkedin, Send, Mail, MapPin, GraduationCap, CheckCircle2, FileText, Home as HomeIcon, RotateCw } from 'lucide-react';
 import { ProfileData } from '../types/portfolio';
+
+let hasPlayedIntroFlip = false;
 
 interface HeroProps {
   profile: ProfileData;
@@ -19,12 +21,44 @@ export const Hero: React.FC<HeroProps> = ({
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const [photoError, setPhotoError] = useState(false);
+  const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
     setPhotoError(false);
   }, [profile.avatarUrl]);
 
-  const handleToggleFlip = () => setIsFlipped((prev) => !prev);
+  // Auto-flip to the photo once on initial load, then flip back to front
+  useEffect(() => {
+    if (hasPlayedIntroFlip || typeof window === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      hasPlayedIntroFlip = true;
+      return;
+    }
+
+    const flipToBack = window.setTimeout(() => {
+      hasPlayedIntroFlip = true;
+      setIsFlipped(true);
+    }, 1200);
+    const flipToFront = window.setTimeout(() => {
+      setIsFlipped(false);
+    }, 3400);
+
+    timersRef.current = [flipToBack, flipToFront];
+
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
+
+  const handleToggleFlip = () => {
+    hasPlayedIntroFlip = true;
+    if (timersRef.current.length > 0) {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    }
+    setIsFlipped((prev) => !prev);
+  };
 
   const handleCardKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
